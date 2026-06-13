@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> 2 Simulatore d'Esame - 60 Quesiti Alternativi</title>
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --secondary-color: #0284c7;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #334155;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .quiz-container {
+            max-width: 950px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            margin-top: 70px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 2.1rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .section-badge {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background-color: #f8fafc;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: var(--primary-color);
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            margin-bottom: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: var(--secondary-color);
+        }
+
+        .option-label input {
+            margin-right: 15px;
+            transform: scale(1.25);
+            cursor: pointer;
+        }
+
+        .correct-answer {
+            background: #d1fae5 !important;
+            border-color: var(--success-color) !important;
+            color: #065f46 !important;
+            font-weight: 600;
+        }
+
+        .wrong-answer {
+            background: #fee2e2 !important;
+            border-color: var(--error-color) !important;
+            color: #991b1b !important;
+            font-weight: 600;
+        }
+
+        .disabled-label {
+            cursor: not-allowed !important;
+            opacity: 0.75;
+        }
+
+        .disabled-label:hover {
+            background: #ffffff;
+            border-color: #e2e8f0;
+        }
+
+        .header-score {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .score-box {
+            background: var(--secondary-color);
+            padding: 6px 18px;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-score">
+    <div>📝 SECONDA PROVA TEORICA (Sim. 2)</div>
+    <div class="score-box" id="liveScore">Punteggio: 0.00 / 30.00 (Risposte: 0/60)</div>
+</div>
+
+<div class="quiz-container">
+    <h1>Simulatore Questionario</h1>
+    <div class="subtitle">
+        60 Quesiti a Risposta Multipla (3 Opzioni) • Esatta: +0.50 | Errata/Non Data: 0<br>
+        <strong>Suddivisione:</strong> 13 Penale • 25 Procedura Penale • 4 Leg. P.S. • 10 C.d.S. • 3 SDI • 5 Armi e Tiro
+    </div>
+    
+    <form id="quizForm">
+        <div id="questionsContainer"></div>
+    </form>
+</div>
+
+<script>
+    const quizData = [
+        // --- DIRITTO PENALE: DELITTI CONTRO LA PERSONA E IL PATRIMONIO (13 QUESITI) ---
+        {
+            id: 1,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Nel delitto di omicidio doloso (art. 575 c.p.), il dolo d'impeto si configura quando:",
+            options: {
+                A: "La decisione criminosa sorge improvvisamente e viene immediatamente eseguita, senza alcuna precedente pianificazione",
+                B: "L'agente medita per giorni le modalità esecutive del reato, acquistando in anticipo i mezzi per uccidere",
+                C: "L'evento letale si verifica come conseguenza collaterale non intenzionale di una rissa organizzata"
+            },
+            correct: "A"
+        },
+        {
+            id: 2,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Ai sensi dell'art. 586 c.p., quando da un fatto preveduto come delitto doloso deriva, come conseguenza non voluta, la morte di una persona:",
+            options: {
+                A: "L'agente risponde sempre di omicidio preterintenzionale aggravato",
+                B: "Si applicano le norme sul concorso formale tra il delitto commesso e l'omicidio colposo",
+                C: "Le pene stabilite per l'omicidio colposo sono aumentate, purché sussista la colpa in concreto"
+            },
+            correct: "C"
+        },
+        {
+            id: 3,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "La lesione personale si considera gravissima (art. 583, comma 2 c.p.) se dal fatto deriva:",
+            options: {
+                A: "Una malattia del corpo o della mente che importa un'incapacità di attendere alle ordinarie occupazioni per oltre quaranta giorni",
+                B: "La perdita di un senso, di un arto, dell'uso di un organo o della capacità di procreare",
+                C: "Un indebolimento permanente di un senso o di un organo interno"
+            },
+            correct: "B"
+        },
+        {
+            id: 4,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Il delitto di violenza privata (art. 610 c.p.) si consuma nel momento in cui l'agente, con violenza o minaccia:",
+            options: {
+                A: "Costringe altri a fare, tollerare od omettere qualche cosa, realizzando l'effetto coercitivo voluto",
+                B: "Manifesta l'intento criminoso, indipendentemente dalla reazione psicologica o materiale della persona offesa",
+                C: "Cagiona alla vittima lesioni fisiche tali da impedirne la deambulazione"
+            },
+            correct: "A"
+        },
+        {
+            id: 5,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Nel delitto di violazione di domicilio (art. 614 c.p.), l'introduzione nell'altrui dimora deve avvenire contro la volontà di chi ha il diritto di escluderlo. Tale volontà contraria:",
+            options: {
+                A: "Deve essere necessariamente comunicata per iscritto o in presenza di almeno due testimoni civili",
+                B: "Deve essere esclusivamente espressa a voce dal titolare del diritto nello stesso momento dell'intrusione",
+                C: "Può essere espressa o tacita, purché desumibile chiaramente dalle circostanze di fatto o dal comportamento dell'avente diritto"
+            },
+            correct: "C"
+        },
+        {
+            id: 6,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Il momento consumativo del delitto di furto ordinario (art. 624 c.p.) coincides con:",
+            options: {
+                A: "Il mero contatto fisico della mano dell'agente con la res mobile altrui",
+                B: "L'impossessamento della cosa mobile sottratta, che si realizza quando l'agente ne acquisisce la disponibilità autonoma fuori dalla sfera di vigilanza del detentore",
+                C: "La materiale conversione del bene sottratto in denaro contante sul mercato illegale"
+            },
+            correct: "B"
+        },
+        {
+            id: 7,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "La circostanza aggravante del furto avente ad oggetto 'cose esposte per necessità o per consuetudine alla pubblica fede' (art. 625 n. 7 c.p.) trova applicazione:",
+            options: {
+                A: "Quando la res è lasciata incustodita in un luogo pubblico o aperto al pubblico, affidata alla naturale correttezza dei consociati",
+                B: "Esclusivamente se il bene è protetto da un sistema di videosorveglianza comunale centralizzato",
+                C: "Soltanto qualora il furto avvenga all'interno di una filiale bancaria o ufficio postale"
+            },
+            correct: "A"
+        },
+        {
+            id: 8,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Sul piano cronologico ed esecutivo, la rapina propria (art. 628, comma 1 c.p.) si distingue dalla rapina impropria perché nella prima:",
+            options: {
+                A: "La violenza o minaccia è esercitata subito dopo la sottrazione per assicurarsi l'impunità",
+                B: "La violenza o la minaccia costituiscono il mezzo per sottrarre la cosa mobile e precedono o accompagnano l'impossessamento",
+                C: "Il colpevole non si impossessa materialmente di alcun bene, ma danneggia la proprietà"
+            },
+            correct: "B"
+        },
+        {
+            id: 9,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Il delitto di riciclaggio (art. 648-bis c.p.) si differenzia strutturalmente dalla ricettazione (art. 648 c.p.) principalmente perché l'azione tipica del riciclaggio è diretta a:",
+            options: {
+                A: "Acquistare beni di provenienza delittuosa per rivenderli a prezzo maggiorato traendone profitto",
+                B: "Aiutare l'autore del reato presupposto ad eludere le investigazioni dell'autorità giudiziaria senza toccare i proventi",
+                C: "Sostituire, trasferire o compiere altre operazioni in modo da ostacolare l'identificazione della provenance delittuosa dei beni"
+            },
+            correct: "C"
+        },
+        {
+            id: 10,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Ai sensi dell'art. 633 c.p., il delitto di invasione di terreni o edifici al fine di occuparli o di trarne altrimenti profitto risulta procedibile:",
+            options: {
+                A: "A querela della persona offesa, salvo che si tratti di edifici pubblici o destinati a uso pubblico, nel qual caso si procede d'ufficio",
+                B: "Sempre ed esclusivamente d'ufficio in qualunque circostanza",
+                C: "A querela irrevocabile da depositare entro il termine speciale di sei mesi dal fatto"
+            },
+            correct: "A"
+        },
+        {
+            id: 11,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Nel delitto di circonvenzione di persone incapaci (art. 643 c.p.), la condotta incriminata consiste nell'indurre taluno a compiere un atto che importi qualsiasi effetto giuridico dannoso, abusando:",
+            options: {
+                A: "Dello stato di bisogno, dell'infermità o della deficienza psichica della vittima, anche se non interdetta o inabilitata",
+                B: "Della forza fisica superiore derivante dall'utilizzo coordinato di armi o sostanze narcotiche",
+                C: "Di un mero errore materiale contenuto all'interno di un contratto di compravendita notarile"
+            },
+            correct: "A"
+        },
+        {
+            id: 12,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Il delitto di abbandono di persone minori o incapaci (art. 591 c.p.) è un reato proprio che può essere commesso da colui che:",
+            options: {
+                A: "Assiste casualmente un soggetto in stato di pericolo sulla pubblica via senza prestare soccorso",
+                B: "Ha la custodia o deve avere la cura della persona minore degli anni quattordici, o incapace per altra causa di provvedere a se stessa",
+                C: "Esercita l'attività professionale di medico chirurgo in una struttura ospedaliera privata"
+            },
+            correct: "B"
+        },
+        {
+            id: 13,
+            subject: "Diritto Penale - Parte Speciale",
+            question: "Il delitto di uccisione o danneggiamento di animali altrui (art. 638 c.p.) richiede sotto il profilo psicologico:",
+            options: {
+                A: "Il dolo generico, consistente nella coscienza e volontà di uccidere o deteriorare senza necessità l'animale altrui",
+                B: "La colpa cosciente derivante da imprudenza nell'esercizio dell'attività venatoria ordinaria",
+                C: "Il dolo specifico di trarre un ingiusto profitto commerciale dalle spoglie dell'animale"
+            },
+            correct: "A"
+        },
+
+        // --- PROCEDURA PENALE E DOCUMENTAZIONE ATTI DI INDAGINE (25 QUESITI) ---
+        {
+            id: 14,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 347 c.p.p., l'obbligo generale della Polizia Giudiziaria di riferire la notizia di reato al Pubblico Ministero va adempiuto:",
+            options: {
+                A: "Fissamente entro 24 ore dall'acquisizione della notizia, a pena di nullità dell'intero fascicolo",
+                B: "Senza ritardo e per iscritto, evidenziando gli elementi essenziali del fatto e le fonti di prova già individuate",
+                C: "Solo dopo aver concluso l'identificazione di tutti i potenziali testimoni oculari"
+            },
+            correct: "B"
+        },
+        {
+            id: 15,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "In materia di leggi speciali, l'art. 103 del D.P.R. 309/90 conferisce agli ufficiali e agenti di P.G. la facoltà di procedere a perquisizione d'iniziativa in assenza di decreto quando:",
+            options: {
+                A: "Vi sia fondato motivo di ritenere che ricorrano situazioni d'urgenza tali da non permettere il tempestivo rilascio del decreto, per la ricerca di sostanze stupefacenti",
+                B: "Un cittadino extracomunitario circoli a piedi in prossimità di un ufficio postale in ore notturne",
+                C: "Sussista un mero sospetto investigativo privo di riscontri oggettivi o di elementi indiziari"
+            },
+            correct: "A"
+        },
+        {
+            id: 16,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Chi ha la facoltà di disporre i rilievi urgenti e gli accertamenti sullo stato dei luoghi e delle cose ex art. 354, comma 2 c.p.p.?",
+            options: {
+                A: "Sia gli ufficiali che gli agenti di P.G. indifferentemente in ogni fase iniziale",
+                B: "In via principale gli ufficiali di P.G.; gli agenti vi procedono solo se vi è pericolo che le cose si alterino o si disperdano prima dell'intervento dell'ufficiale",
+                C: "Esclusivamente gli esperti della Polizia Scientifica muniti di apposita delega scritta del G.I.P."
+            },
+            correct: "B"
+        },
+        {
+            id: 17,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "La disciplina dell'arresto facoltativo in flagranza (art. 381 c.p.p.) subordina la legittimità della misura alla condizione che il fatto appaia giustificato da:",
+            options: {
+                A: "La confessione immediata del reo dinanzi ai verbalizzanti operanti sul posto",
+                B: "La gravità del fatto ovvero la pericolosità del soggetto, desunta dalla sua personalità o dalle circostanze del reato",
+                C: "L'assenza totale di un difensore di fiducia iscritto all'albo locale"
+            },
+            correct: "B"
+        },
+        {
+            id: 18,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 356 c.p.p., il difensore della persona sottoposta alle indagini ha il diritto di assistere, senza diritto di preavviso, al compimento di quale dei seguenti atti?",
+            options: {
+                A: "All'assunzione di sommarie informazioni da persone informate sui fatti (testimoni)",
+                B: "Alle perquisizioni, ai sequestri e all'apertura immediata dei pacchi sigillati",
+                C: "Alla redazione delle annotazioni di servizio interne redatte dalla pattuglia"
+            },
+            correct: "B"
+        },
+        {
+            id: 19,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Le notizie e le indicazioni assunte sul luogo o nell'immediatezza del fatto dalla persona indagata ex art. 350, comma 5 c.p.p. in assenza del difensore:",
+            options: {
+                A: "Possono essere utilizzate esclusivamente ai fini della continuazione delle indagini e ne è vietata ogni documentazione e utilizzazione processuale",
+                B: "Sono inserite nel verbale d'ufficio e fanno piena prova dibattimentale contro i coimputati",
+                C: "Possono essere liberamente lette dal Pubblico Ministero durante l'udienza preliminare"
+            },
+            correct: "A"
+        },
+        {
+            id: 20,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 355 c.p.p., qualora la P.G. abbia eseguito un sequestro di propria iniziativa, il Pubblico Ministero nelle quarantotto ore successive deve emettere:",
+            options: {
+                A: "Il decreto di archiviazione immediata del procedimento",
+                B: "Il decreto di convalida del sequestro, se ne ricorrono i presupposti di legge",
+                C: "Un'ordinanza di custodia cautelare in carcere a carico del detentore"
+            },
+            correct: "B"
+        },
+        {
+            id: 21,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'art. 357 c.p.p. prescrive che la Polizia Giudiziaria rediga un verbale in forma integrale per specifiche attività. Quale tra queste vi rientra tassativamente?",
+            options: {
+                A: "I pedinamenti stradali effettuati con l'ausilio di auto civetta",
+                B: "Le denunce orali ricevute e le sommarie informazioni rese da imputati in procedimenti connessi",
+                C: "Le perquisizioni, i sequestri e gli atti di arresto in flagranza o fermo"
+            },
+            correct: "C"
+        },
+        {
+            id: 22,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "In materia di modalità di documentazione, la redazione del verbale in forma riassuntiva (art. 134 c.p.p.):",
+            options: {
+                A: "È ammessa quando l'atto ha limitata rilevanza o vi è temporanea indisponibilità di strumenti di riproduzione meccanica, fermo l'obbligo di riassumere fedelmente i punti essenziali",
+                B: "Comporta l'invalidità insanabile dell'atto se non controfirmata dal G.I.P. entro 12 ore",
+                C: "Rappresenta la modalità esclusiva prevista per le intercettazioni ambientali"
+            },
+            correct: "A"
+        },
+        {
+            id: 23,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 383 c.p.p., l'arresto in flagranza eseguito da un privato cittadino nei casi in cui è obbligatorio per la P.G. impone al privatizzatore di:",
+            options: {
+                A: "Trattenere il soggetto presso la propria dimora fino al mattino successivo",
+                B: "Consegnare l'arrestato senza ritardo alla Polizia Giudiziaria, la quale redige il verbale di consegna",
+                C: "Accompagnare l'arrestato direttamente dinanzi alla Cancelleria del Tribunale"
+            },
+            correct: "B"
+        },
+        {
+            id: 24,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Quando il Pubblico Ministero richiede la convalida del fermo eseguito d'urgenza dalla P.G., l'udienza davanti al G.I.P. si svolge in camera di consiglio con la partecipazione:",
+            options: {
+                A: "Sempre ed esclusivamente del P.M., dell'indagato e del difensore la cui presenza è obbligatoria",
+                B: "Facoltativa del difensore, purché l'indagato presti il proprio assenso verbale",
+                C: "Obbligatoria del difensore dell'arrestato o fermato; il P.M. se non interviene trasmette le sue richieste scritte"
+            },
+            correct: "C"
+        },
+        {
+            id: 25,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 349, comma 2-bis c.p.p., se l'indagato rifiuta di prestare il consenso al prelievo di capelli o saliva per l'identificazione, la P.G. può procedere al prelievo coattivo:",
+            options: {
+                A: "Previa autorizzazione scritta o resa oralmente e confermata per iscritto dal Pubblico Ministero",
+                B: "Senza alcuna formalità, avvalendosi della forza fisica strettamente necessaria",
+                C: "Solo dopo aver ottenuto un decreto motivato collegiale della Corte d'Appello"
+            },
+            correct: "A"
+        },
+        {
+            id: 26,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'art. 115 delle disposizioni di attuazione del c.p.p. stabilisce che nel verbale di arresto o fermo la P.G. deve specificare in modo analitico:",
+            options: {
+                A: "I precedenti penali storici completi risultanti a carico del soggetto fermato",
+                B: "L'ora esatta in cui è stata data notizia del provvedimento al P.M. e al difensore, nonché le modalità di consegna della lettera dei diritti",
+                C: "L'ammontare stimato delle spese vive di carburante sostenute per il trasporto"
+            },
+            correct: "B"
+        },
+        {
+            id: 27,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Fino al momento in cui viene pronunciata l'ordinanza di convalida da parte del G.I.P., il Pubblico Ministero ha la facoltà di:",
+            options: {
+                A: "Sostituire d'ufficio il difensore di fiducia dell'indagato con un proprio consulente tecnico",
+                B: "Disporre la liberazione immediata dell'arrestato se ritiene che la misura sia stata eseguita per errore di persona o fuori dai casi di legge",
+                C: "Modificare le norme del codice penale per inasprire la sanzione edittale"
+            },
+            correct: "B"
+        },
+        {
+            id: 28,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'art. 331 c.p.p. vincola i pubblici ufficiali e gli incaricati di un pubblico servizio a redigere denuncia scritta quando:",
+            options: {
+                A: "Vengono a conoscenza di un reato perseguibile d'ufficio nell'esercizio o a causa delle loro funzioni o del loro servizio",
+                B: "Un privato cittadino manifesti l'intenzione generica di presentare una querela per ingiuria",
+                C: "Rilevino una mera infrazione amministrativa alle ordinanze emesse dal Sindaco"
+            },
+            correct: "A"
+        },
+        {
+            id: 29,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Salvo che la legge disponga diversamente, la querela (art. 336 c.p.p.) deve essere proposta dalla persona offesa entro il termine generale di:",
+            options: {
+                A: "Trenta giorni dal momento in cui si è consumato l'evento lesivo",
+                B: "Tre mesi dal giorno in cui la persona offesa ha avuto notizia del fatto che costituisce reato",
+                C: "Sei mesi, esclusivamente per i delitti contro il patrimonio privato"
+            },
+            correct: "B"
+        },
+        {
+            id: 30,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'art. 348 c.p.p. chiarisce che, anche dopo l'intervento del Pubblico Ministero, la Polizia Giudiziaria continua a svolgere attività di propria iniziativa?",
+            options: {
+                A: "No, la P.G. perde ogni potere di iniziativa autonoma e può eseguire solo deleghe scritte",
+                B: "Sì, raccoglie ogni elemento utile alla ricostruzione del fatto e assicura le nuove fonti di prova, informando tempestivamente il P.M.",
+                C: "Sì, ma esclusivamente per i reati puniti con la pena dell'ergastolo"
+            },
+            correct: "B"
+        },
+        {
+            id: 31,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 351, comma 1-ter c.p.p., nell'assunzione di sommarie informazioni da persone minori nei procedimenti per delitti di violenza sessuale o maltrattamenti, la P.G.:",
+            options: {
+                A: "Si avvale dell'ausilio di un esperto in psicologia o in psichiatria infantile, nominato dal pubblico ministero o dalla P.G. stessa",
+                B: "Procede obbligatoriamente senza verbalizzazione per tutelare la riservatezza del minore",
+                C: "Deve escludere i genitori dall'edificio anche se non sussiste conflitto di interessi"
+            },
+            correct: "A"
+        },
+        {
+            id: 32,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Quando il Pubblico Ministero deve compiere un accertamento tecnico non ripetibile (art. 360 c.p.p.), la Polizia Giudiziaria delegata deve verificare che:",
+            options: {
+                A: "L'atto venga compiuto in segreto senza darne comunicazione ad alcuno fino al processo",
+                B: "Sia dato tempestivo avviso alla persona sottoposta alle indagini, alla persona offesa e ai difensori del giorno, dell'ora e del luogo del conferimento dell'incarico",
+                C: "Il perito nominato sia un ufficiale superiore appartenente alle forze armate dello Stato"
+            },
+            correct: "B"
+        },
+        {
+            id: 33,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'ordinanza di convalida dell'arresto emessa dal G.I.P. perde immediatamente efficacia se il giudice non decide sulla richiesta entro:",
+            options: {
+                A: "Dodici ore dal momento in cui ha ricevuto il verbale di P.G.",
+                B: "Quarantotto ore dal momento in cui l'arrestato o il fermato è stato posto a sua disposizione",
+                C: "Settentadue ore dalla materiale consumazione del reato in flagranza"
+            },
+            correct: "B"
+        },
+        {
+            id: 34,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "Ai sensi dell'art. 120 c.p.p., non possono intervenire come testimoni ad atti del procedimento (quali perquisizioni o ispezioni):",
+            options: {
+                A: "I minori degli anni quattordici e le persone in stato di evidente infermità mentale o intossicazione acuta",
+                B: "I cittadini di nazionalità straniera regolarmente soggiornanti sul territorio nazionale",
+                C: "I dipendenti civili appartenenti alla medesima pubblica amministrazione dei verbalizzanti"
+            },
+            correct: "A"
+        },
+        {
+            id: 35,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'art. 134 c.p.p. stabilisce che la documentazione degli atti avviene di regola mediante verbale. Il verbale è redatto:",
+            options: {
+                A: "Esclusivamente in forma riassuntiva manoscritta al termine di ogni singola operazione",
+                B: "Mediante stenotipia o altro mezzo meccanico ovvero, in caso di impossibilità materiale, con la scrittura manuale",
+                C: "Solo ed esclusivamente attraverso sistemi di video-registrazione digitale in alta definizione"
+            },
+            correct: "B"
+        },
+        {
+            id: 36,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "L'individuazione di persone o cose eseguita dal Pubblico Ministero (art. 361 c.p.p.) è un atto volto al riconoscimento che:",
+            options: {
+                A: "Può essere delegato alla P.G., la quale procede con le cautele necessarie per garantire la genuinità del riconoscimento",
+                B: "Richiede obbligatoriamente la presenza fisica del Giudice per le Indagini Preliminari",
+                C: "Non può mai essere compiuto prima della chiusura formale delle indagini preliminari"
+            },
+            correct: "A"
+        },
+        {
+            id: 37,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "In merito ai poteri degli agenti di P.G. (differenziati dagli ufficiali), l'art. 350, comma 5 c.p.p. esclude che gli agenti possano:",
+            options: {
+                A: "Raccogliere le dichiarazioni spontanee rese dall'indagato sul posto",
+                B: "Assumere notizie e indicazioni sul luogo del fatto dall'indagato, atto riservato ai soli ufficiali",
+                C: "Identificare le persone in grado di riferire circostanze utili alle indagini"
+            },
+            correct: "B"
+        },
+        {
+            id: 38,
+            subject: "Procedura Penale e Atti di Indagine",
+            question: "All'atto dell'esecuzione di una perquisizione locale d'iniziativa (art. 352 c.p.p.), la Polizia Giudiziaria deve rilasciare all'interessato:",
+            options: {
+                A: "Un'attestazione provvisoria di buona condotta civile",
+                B: "Copia del verbale delle operazioni compiute e della facoltà di farsi assistere da un difensore",
+                C: "Un'autorizzazione scritta a circolare liberamente durante le operazioni"
+            },
+            correct: "B"
+        },
+
+        // --- LEGISLAZIONE DI P.S. (4 QUESITI) ---
+        {
+            id: 39,
+            subject: "Legislazione di P.S.",
+            question: "Ai sensi dell'art. 15 del T.U.L.P.S., l'autorità di pubblica sicurezza può invitare qualsiasi persona a comparire davanti ai propri uffici. In caso di inottemperanza senza giustificato motivo:",
+            options: {
+                A: "Il soggetto è punito con la sanzione amministrativa del pagamento di una somma pecuniaria",
+                B: "Si configura il delitto di resistenza attiva a pubblico ufficiale ex art. 337 c.p.",
+                C: "Il fatto è punito con l'arresto fino a due mesi o con l'ammenda, costituendo reato contravvenzionale"
+            },
+            correct: "C"
+        },
+        {
+            id: 40,
+            subject: "Legislazione di P.S.",
+            question: "L'art. 16 del T.U.L.P.S. stabilisce che gli ufficiali e gli agenti di pubblica sicurezza hanno facoltà di accedere in qualunque ora nei locali destinati all'esercizio di attività soggette ad autorizzazione di P.S.:",
+            options: {
+                A: "Al fine di vigilare sull'osservanza delle leggi, dei regolamenti e delle prescrizioni dell'autorità",
+                B: "Solo se muniti di preventivo decreto scritto emanato dal Procuratore della Repubblica",
+                C: "Esclusivamente in caso di flagrante commissione di un delitto non colposo"
+            },
+            correct: "A"
+        },
+        {
+            id: 41,
+            subject: "Legislazione di P.S.",
+            question: "Il divieto di accesso ai luoghi dove si svolgono manifestazioni sportive (D.A.Spo.), introdotto come misura di prevenzione atipica, viene emesso con provvedimento motivato da:",
+            options: {
+                A: "Il Prefetto della provincia in cui risiede il soggetto pericoloso",
+                B: "Il Questore, e deve essere comunicato al P.M. per l'eventuale convalida della parte prescrittiva entro 48 ore",
+                C: "Il Sindaco del comune in cui ha sede l'impianto sportivo o lo stadio"
+            },
+            correct: "B"
+        },
+        {
+            id: 42,
+            subject: "Legislazione di P.S.",
+            question: "La misura di prevenzione personale della Sorveglianza Speciale di Pubblica Sicurezza, applicabile ai soggetti connotati da spiccata pericolosità, viene disposta da:",
+            options: {
+                A: "Il Questore di propria iniziativa mediante decreto dirigenziale definitivo",
+                B: "Il Prefetto, sentito il comitato provinciale per l'ordine e la sicurezza pubblica",
+                C: "Il Tribunale in composizione collegiale (Sezione Misure di Prevenzione) su proposta del Questore o del P.M."
+            },
+            correct: "C"
+        },
+
+        // --- CODICE DELLA STRADA E IMPIEGO VEICOLI DI SERVIZIO (10 QUESITI) ---
+        {
+            id: 43,
+            subject: "Codice della Strada",
+            question: "Ai sensi dell'art. 11 del C.d.S., l'espletamento dei servizi di polizia stradale spetta in via principale e per le direttive fornite dal Ministero dell'Interno a:",
+            options: {
+                A: "Alla specialità Polizia Stradale della Polizia di Stato",
+                B: "In via esclusiva e paritaria alle sole Polizie Locali dei comuni capoluogo",
+                C: "Al corpo degli ispettori del Ministero delle Infrastrutture e dei Trasporti"
+            },
+            correct: "A"
+        },
+        {
+            id: 44,
+            subject: "Codice della Strada",
+            question: "I soggetti indicati dall'art. 12 del C.d.S. (es. agenti di polizia) possono espletare i servizi di polizia stradale solo quando:",
+            options: {
+                A: "Siano fuori dal turno ordinario di servizio e si trovino a bordo di veicoli privati",
+                B: "Siano in uniforme o forniti di apposito segnale distintivo (paletta) e del documento di riconoscimento d'ufficio",
+                C: "Abbiano ricevuto specifica autorizzazione scritta rilasciata dal Sindaco del luogo"
+            },
+            correct: "B"
+        },
+        {
+            id: 45,
+            subject: "Codice della Strada",
+            question: "L'art. 187 del C.d.S. punisce la guida in stato di alterazione psico-fisica correlata all'uso di sostanze stupefacenti. Per l'integrazione del reato è necessario:",
+            options: {
+                A: "Il mero riscontro documentale di precedenti specifici a carico del conducente",
+                B: "Il rinvenimento di sostanza stupefacente all'interno del vano bagagli dell'autovettura",
+                C: "La compresenza dello stato di alterazione del conducente e la dimostrazione dell'avvenuta assunzione di droghe tramite accertamento tecnico-medico"
+            },
+            correct: "C"
+        },
+        {
+            id: 46,
+            subject: "Codice della Strada",
+            question: "Il conducente che non si ferma all'invito di arresto (ALT) intimato da un funzionario, ufficiale o agente investito di funzioni di polizia stradale (art. 192 C.d.S.):",
+            options: {
+                A: "Incorre in una sanzione amministrativa pecuniaria, ferma restando l'eventuale responsabilità penale se la condotta integra resistenza",
+                B: "Subisce l'arresto immediato obbligatorio in flagranza per reato contravvenzionale",
+                C: "È soggetto unicamente alla sanzione accessoria della sospensione perpetua della patente"
+            },
+            correct: "A"
+        },
+        {
+            id: 47,
+            subject: "Codice della Strada",
+            question: "In merito all'impiego dei dispositivi sui veicoli di polizia ex art. 177 C.d.S., l'uso dei soli segnalatori visivi a luce blu (lampeggianti) senza sirena acustica attiva:",
+            options: {
+                A: "Conferisce al conducente il diritto di violare i limiti di velocità e di passare con il semaforo rosso",
+                B: "Serve a segnalare la presenza del veicolo di polizia in servizio di pattugliamento o stazionamento, senza diritto di deroga alle norme stradali",
+                C: "È obbligatorio esclusivamente durante la marcia sulle corsie di emergenza autostradali"
+            },
+            correct: "B"
+        },
+        {
+            id: 48,
+            subject: "Codice della Strada",
+            question: "L'art. 213 del C.d.S. stabilisce che il veicolo sottoposto a sequestro amministrativo deve essere ordinariamente affidato in custodia:",
+            options: {
+                A: "Al Prefetto della provincia in cui è stato accertato l'illecito stradale",
+                B: "Presso i depositi del demanio dello Stato situati nella regione di immatricolazione",
+                C: "Al proprietario del veicolo o, in caso di sua assenza, al conducente o ad altro soggetto obbligato in solido, salvo eccezioni"
+            },
+            correct: "C"
+        },
+        {
+            id: 49,
+            subject: "Codice della Strada",
+            question: "La guida su strada pubblica con una patente la cui validità temporale risulta scaduta integra:",
+            options: {
+                A: "Una violazione amministrativa ex art. 126 C.d.S. che comporta il ritiro materiale del documento scaduto e sanzione pecuniaria",
+                B: "Il reato penale di guida senza patente aggravato dalla recidiva generica",
+                C: "Un illecito regolamentare privo di sanzioni pecuniarie, con obbligo di rinnovo entro 10 giorni"
+            },
+            correct: "A"
+        },
+        {
+            id: 50,
+            subject: "Codice della Strada",
+            question: "Ai sensi dell'art. 141 del C.d.S., il conducente deve sempre regolare la velocità del veicolo in modo che sia evitato ogni pericolo per la sicurezza, tenendo conto:",
+            options: {
+                A: "Unicamente delle tabelle dei limiti fissi installate dall'ente proprietario della strada",
+                B: "Delle condizioni psicofisiche personali riportate sulla carta di qualificazione del conducente",
+                C: "Delle caratteristiche, dello stato e del carico del veicolo stesso, nonché delle condizioni della strada, del traffico e atmosferiche"
+            },
+            correct: "C"
+        },
+        {
+            id: 51,
+            subject: "Codice della Strada",
+            question: "Qual è il termine massimo stabilito dall'art. 201 del C.d.S. per la notificazione del verbale di contestazione nei confronti del residente in Italia, qualora la violazione non sia stata contestata immediatamente?",
+            options: {
+                A: "Entro trenta giorni dall'avvenuto accertamento del fatto sul sistema informatico",
+                B: "Entro sessanta giorni dalla data di redazione del preavviso di fermo",
+                C: "Entro novanta giorni dall'accertamento della violazione"
+            },
+            correct: "C"
+        },
+        {
+            id: 52,
+            subject: "Codice della Strada",
+            question: "L'art. 186-bis del C.d.S. introduce il principio di 'tolleranza zero' (tasso alcolemico pari a zero g/l) durante la guida per quale categoria di conducenti?",
+            options: {
+                A: "I conducenti minori di anni ventuno, i neopatentati nei primi tre anni dal conseguimento della patente B e i conducenti professionali",
+                B: "Tutti i conducenti di autovetture aventi cilindrata superiore a duemila centimetri cubici",
+                C: "Esclusivamente i cittadini stranieri non residenti nel territory dello Stato italiano"
+            },
+            correct: "A"
+        },
+
+        // --- CONSULTAZIONE BANCA DATI SDI (3 QUESITI) ---
+        {
+            id: 53,
+            subject: "Banca Dati SDI (SSII)",
+            question: "Ogni operazione di consultazione ed interrogazione eseguita da un operatore sul Sistema Informativo Interforze (SDI):",
+            options: {
+                A: "Viene registrata in modo automatico e permanente in un file di log (tracciabilità), indicando ID operatore, data, ora e motivo del controllo",
+                B: "Rimane totalmente anonima per garantire la sicurezza informatica dell'operatore sul territorio",
+                C: "Genera una notifica SMS immediata sul telefono cellulare del cittadino sottoposto a controllo"
+            },
+            correct: "A"
+        },
+        {
+            id: 54,
+            subject: "Banca Dati SDI (SSII)",
+            question: "L'accesso diretto alla consultazione dei dati integrati all'interno della piattaforma SDI è consentito agli operatori appartenenti a:",
+            options: {
+                A: "Qualsiasi dipendente della Pubblica Amministrazione munito di firma digitale SPID di terzo livello",
+                B: "Tutte le agenzie di investigazione privata legalmente riconosciute dalla Prefettura",
+                C: "Polizia di Stato, Arma dei Carabinieri, Guardia di Finanza e Polizia Penitenziaria per i compiti d'istituto"
+            },
+            correct: "C"
+        },
+        {
+            id: 55,
+            subject: "Banca Dati SDI (SSII)",
+            question: "Il dipendente pubblico che acceda alla banca dati SDI for finalità private, non correlate a ragioni di servizio, risponde del reato di:",
+            options: {
+                A: "Accesso abusivo ad un sistema informatico o telematico (art. 615-ter c.p.), aggravato dalla qualità di pubblico ufficiale",
+                B: "Rivelazione ed utilizzazione di segreti di Stato in concorso formale",
+                C: "Mera sanzione disciplinare interna, essendo esclusa la responsabilità penale in assenza di profitto economico"
+            },
+            correct: "A"
+        },
+
+        // --- ARMI E TIRO (5 QUESITI) ---
+        {
+            id: 56,
+            subject: "Armi e Tiro",
+            question: "Il caricatore bifilare standard in dotazione individuale per la pistola Beretta 92 FS ha una capacità massima di ospitare:",
+            options: {
+                A: "13 cartucce calibro 9x19 mm",
+                B: "15 cartucce calibro 9x19 mm",
+                C: "17 cartucce calibro 9x19 mm"
+            },
+            correct: "B"
+        },
+        {
+            id: 57,
+            subject: "Armi e Tiro",
+            question: "Nel congegno di scatto della Beretta 92 FS, la componente denominata 'sconnettore' assolve alla funzione fondamentale di:",
+            options: {
+                A: "Evitare lo sparo a raffica, interrompendo il collegamento tra catena di scatto e cane fino al rilascio del grilletto, e impedire lo sparo se l'arma non è in perfetta chiusura",
+                B: "Espellere automaticamente il caricatore una volta esauriti i colpi disponibili",
+                C: "Disattivare permanentemente la molla del percussore durante la manutenzione ordinaria"
+            },
+            correct: "A"
+        },
+        {
+            id: 58,
+            subject: "Armi e Tiro",
+            question: "La pistola mitragliatrice Beretta PM 12/S presenta un selettore di tiro posizionato sul fusto che consente di impostare le seguenti modalità:",
+            options: {
+                A: "Sicura (S), Colpo singolo (1), Raffica automatica (R)",
+                B: "Esclusivamente Sicura (S) e Raffica controllata a tre colpi (3)",
+                C: "Fuoco intermittente automatico e Fuoco di sbarramento assistito"
+            },
+            correct: "A"
+        },
+        {
+            id: 59,
+            subject: "Armi e Tiro",
+            question: "Un'arma da fuoco viene definita 'semiautomatica' quando il ciclo funzionale di espulsione del bossolo e cameramento della nuova cartuccia avviene:",
+            options: {
+                A: "Sfruttando l'energia dello sparo, ma richiede una nuova pressione sul grilletto per esplodere ogni colpo successivo",
+                B: "In modo continuo e ciclico fino al totale esaurimento dei colpi alla sola pressione prolungata del grilletto",
+                C: "Esclusivamente tramite l'arretramento manuale della leva di armamento ad ogni tiro"
+            },
+            correct: "A"
+        },
+        {
+            id: 60,
+            subject: "Armi e Tiro",
+            question: "La cartuccia calibro 9 mm NATO utilizzata nelle armi d'ordinanza è composta strutturalmente da quattro elementi fondamentali:",
+            options: {
+                A: "Fondello, borra di spessore, pallini di piombo, innesco percussivo",
+                B: "Involucro plastico, capsula chimica, nucleo perforante, ogiva espansiva",
+                C: "Bossolo, capsula d'innesco, carica di lancio (polvere), proiettile (palla)"
+            },
+            correct: "C"
+        }
+    ];
+
+    let risposteEsatteTotali = 0;
+    let risposteDate = 0;
+
+    // --- ALGORITMO DI RANDOMIZZAZIONE DELLE RISPOSTE (ESEGUITO AL CARICAMENTO) ---
+    quizData.forEach(quesito => {
+        const vecchiaRispostaCorrettaTesto = quesito.options[quesito.correct];
+        const opzioniTesto = Object.values(quesito.options);
+        
+        // Shuffle di Fisher-Yates delle tre stringhe di risposta
+        for (let i = opzioniTesto.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opzioniTesto[i], opzioniTesto[j]] = [opzioniTesto[j], opzioniTesto[i]];
+        }
+        
+        // Riassegnazione chiavi A, B, C con il nuovo ordine casuale
+        quesito.options = {
+            A: opzioniTesto[0],
+            B: opzioniTesto[1],
+            C: opzioniTesto[2]
+        };
+        
+        // Ricalcolo dinamico della lettera corretta
+        if (quesito.options.A === vecchiaRispostaCorrettaTesto) quesito.correct = "A";
+        else if (quesito.options.B === vecchiaRispostaCorrettaTesto) quesito.correct = "B";
+        else if (quesito.options.C === vecchiaRispostaCorrettaTesto) quesito.correct = "C";
+    });
+
+    function renderQuiz() {
+        const container = document.getElementById('questionsContainer');
+        quizData.forEach((q, index) => {
+            let optionsHTML = '';
+            for (let key in q.options) {
+                optionsHTML += `
+                    <li class="option-item">
+                        <label class="option-label" id="label-${q.id}-${key}">
+                            <input type="radio" name="question-${q.id}" value="${key}" onclick="controllaIstantaneo(${q.id}, '${key}')">
+                            <span><strong>${key})</strong> ${q.options[key]}</span>
+                        </label>
+                    </li>
+                `;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${q.id}`;
+            card.innerHTML = `
+                <div class="section-badge">${q.subject}</div>
+                <div class="question-text">${index + 1}. ${q.question}</div>
+                <ul class="options-list">${optionsHTML}</ul>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function controllaIstantaneo(questionId, selectedKey) {
+        const q = quizData.find(item => item.id === questionId);
+        if (!q) return;
+
+        const inputs = document.querySelectorAll(`input[name="question-${questionId}"]`);
+        inputs.forEach(input => {
+            input.disabled = true;
+            input.parentElement.classList.add('disabled-label');
+        });
+
+        document.getElementById(`label-${questionId}-${q.correct}`).classList.add('correct-answer');
+
+        if (selectedKey === q.correct) {
+            risposteEsatteTotali++;
+        } else {
+            document.getElementById(`label-${questionId}-${selectedKey}`).classList.add('wrong-answer');
+        }
+
+        risposteDate++;
+
+        const punteggioReale = (risposteEsatteTotali * 0.50).toFixed(2);
+        
+        const liveScoreBox = document.getElementById('liveScore');
+        liveScoreBox.innerHTML = `Punteggio: ${punteggioReale} / 30.00 (Risposte: ${risposteDate}/60)`;
+    }
+
+    renderQuiz();
+</script>
+
+</body>
+</html>
